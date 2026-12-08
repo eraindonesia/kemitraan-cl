@@ -235,3 +235,8 @@ body.mag-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.mag-run .trk{animation:none}.mag-run .vp{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
 @media print{.mag-run{display:none!important}}
 @media (max-width:999px){.mag-page{min-height:calc(100svh - 330px)}.mag-nav{bottom:94px!important;width:42px;height:42px}.mg-cover,.mg-back{min-height:calc(100svh - 330px)}}
+
+.lp-pdf{border-radius:16px;overflow:hidden;border:1px solid #d6e2ea;background:#fff;box-shadow:0 8px 28px rgba(8,40,70,.12)}.lp-pdf iframe{display:block;width:100%;height:min(80vh,820px);min-height:420px;border:0}.lp-pdfn{font-size:13px;color:#5b6f7e;margin:8px 2px 0}
+.pub-nav a .mi{font-size:18px;vertical-align:-4px}
+@media(max-width:760px){.lp .pub-nav{display:flex;margin-left:8px}.lp .pub-nav a:not(.pn-g){display:none}.lp .pub-nav a.pn-g{padding:7px 10px;font-size:13px}.lp-pdf iframe{height:70vh}}
+a.mg-btn{text-decoration:none}.mg-btn.ghost.dk{background:#e6f0f5;color:#0b2a4a}
