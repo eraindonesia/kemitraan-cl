@@ -199,7 +199,7 @@ function ttdBerkas(d, jenis) { return (d.berkas || []).filter(function (b) { ret
 function tBA(p, d) {
   const fin = FINAL.indexOf(p.status) === -1;
   const slot = function (c) {
-    const b = ttdBerkas(d, c.jenis); const win = c.tahap.indexOf(p.tahap) > -1 || isSuper(); const edit = fin && win && can(c.jenis.indexOf('BA ') === 0 ? ['prl'] : ['admin', 'uptd']);
+    const b = ttdBerkas(d, c.jenis); const win = c.tahap.indexOf(p.tahap) > -1 || isSuper(); const edit = fin && win && can(c.jenis.indexOf('BA ') === 0 ? ['prl'] : c.jenis === 'PKS Bertanda Tangan' ? ['admin', 'uptd', 'prl'] : ['admin', 'uptd']);
     const rec = c.jenis.indexOf('BA ') === 0 ? d.ba.filter(function (x) { return x.jenis === c.jenis.substr(3); })[0] : d.pks[0];
     const id = 'tt' + c.jenis.replace(/\W/g, '');
     const form = edit ? '<div class="fld" style="margin-top:12px"><label>' + (b ? 'Ganti berkas' : 'Unggah berkas') + ' (hanya PDF, maks. 8 MB)</label><input type="file" class="in" id="' + id + 'F" accept=".pdf,application/pdf"></div>' +
@@ -210,10 +210,13 @@ function tBA(p, d) {
       (b ? '<div class="dok-files">' + fileChip(b, false) + '</div>' + (rec && rec.nomor ? '<dl class="kv"><dt>Nomor</dt><dd>' + esc(rec.nomor) + '</dd>' + (c.tgl && rec.tanggal ? '<dt>Tanggal</dt><dd>' + fmtD(rec.tanggal) + '</dd>' : '') + '</dl>' : '') : '<p class="hint">Belum ada berkas.</p>') + form + '</div>';
   };
   const k = d.pks[0]; const kedit = can(['admin', 'uptd', 'kepala_dkp']) && [9, 10, 11].indexOf(p.tahap) > -1 && !(k && k.status === 'Ditandatangani');
+  // v3.12: isi draf (Admin UPTD/UPTD/Super Admin, tahap 9 & 11), tanggal lapor (Kepala Dinas, Super Admin, Admin UPTD mulai tahap 10).
+  // Tombol simpan hanya muncul bila ada field yang bisa diisi, sehingga tidak ada simpan "kosong".
+  const bisaDraf = can(['admin', 'uptd']) && (p.tahap !== 10 || isSuper()); const bisaLapor = can(['kepala_dkp']) || (can(['admin', 'uptd']) && p.tahap >= 10);
   const lapor = '<div class="row2"><div class="fld"><label>Tanggal lapor ke Dinas Kelautan dan Perikanan Provinsi Sulawesi Tengah</label><input type="date" class="in" id="pkLapor" value="' + esc(k && k.tgl_lapor_gubernur ? String(k.tgl_lapor_gubernur).substr(0, 10) : '') + '"></div><div class="fld"><label>Bukti pelaporan (nomor/uraian)</label><input class="in" id="pkBukti" value="' + esc(k ? k.bukti_lapor : '') + '"></div></div>';
   const meta = '<div class="card"><h3>Data PKS ' + (k ? '<span class="chip ' + (k.status === 'Ditandatangani' ? 'c-ok' : 'c-draft') + '">' + esc(k.status) + '</span>' : '') + '</h3><p class="sub">' + (k ? esc(k.nomor) + (k.status === 'Ditandatangani' ? ' · Kode verifikasi: <b>' + esc(k.kode) + '</b>' : '') : 'Belum disusun') + '</p>' +
-    (kedit ? (p.tahap === 10 || S.me.peran === 'kepala_dkp' ? '' : '<div class="fld"><label>Para pihak</label><input class="in" id="pkPihak" value="' + esc(k ? k.para_pihak : '') + '"></div><div class="fld"><label>Ruang lingkup</label><textarea class="in" id="pkRuang">' + esc(k ? k.ruang_lingkup : '') + '</textarea></div><div class="fld"><label>Masa berlaku</label><input class="in" id="pkMasa" value="' + esc(k ? k.masa_berlaku : '') + '"></div>') +
-      (can(['kepala_dkp']) ? lapor : '') + '<div style="text-align:right"><button class="btn btn-p" data-act="savePks">' + mi('save') + ' Simpan data PKS</button></div>'
+    (kedit && (bisaDraf || bisaLapor) ? (!bisaDraf ? '' : '<div class="fld"><label>Para pihak</label><input class="in" id="pkPihak" value="' + esc(k ? k.para_pihak : '') + '"></div><div class="fld"><label>Ruang lingkup</label><textarea class="in" id="pkRuang">' + esc(k ? k.ruang_lingkup : '') + '</textarea></div><div class="fld"><label>Masa berlaku</label><input class="in" id="pkMasa" value="' + esc(k ? k.masa_berlaku : '') + '"></div>') +
+      (bisaLapor ? lapor : '') + '<div style="text-align:right"><button class="btn btn-p" data-act="savePks">' + mi('save') + ' Simpan data PKS</button></div>'
       : (k ? '<dl class="kv"><dt>Para pihak</dt><dd>' + esc(k.para_pihak || '-') + '</dd><dt>Ruang lingkup</dt><dd>' + esc(k.ruang_lingkup || '-') + '</dd><dt>Masa berlaku</dt><dd>' + esc(k.masa_berlaku || '-') + '</dd><dt>Lapor ke Dinas Kelautan dan Perikanan Provinsi</dt><dd>' + (k.tgl_lapor_gubernur ? fmtD(k.tgl_lapor_gubernur) + ' · ' + esc(k.bukti_lapor || '') : '-') + '</dd></dl>' : '<span class="t-sub">-</span>')) + '</div>';
   return '<div class="callout info" style="margin-bottom:16px">' + mi('info') + '<span>Berita Acara dan PKS ditandatangani secara offline. Unggah hasil pindainya di sini; dokumen yang bertanda tangan menjadi syarat untuk melanjutkan tahap.</span></div>' + TTD_SLOTS.map(slot).join('') + meta;
 }

@@ -298,7 +298,7 @@ const ACT = {
   },
   toggleUser: function (el) { const u = S.users.filter(function (x) { return x.id === el.dataset.id; })[0]; api('ubah_user', { id: u.id, aktif: !u.aktif }).then(function (r) { u.aktif = r.user.aktif; vUsers(); toast('ok', 'Status akun diperbarui.'); }).catch(function (e) { toast('bad', e.message); }); },
   resetUser: function (el) { if (googleOnlyUI()) { toast('', 'Pengguna masuk dengan Google; tidak ada kata sandi untuk direset.'); return; } const u = S.users.filter(function (x) { return x.id === el.dataset.id; })[0]; modal({ title: 'Reset kata sandi?', sub: esc(u.email), ok: 'Reset', onOk: function () { return api('ubah_user', { id: u.id, reset: true }).then(function (r) { setTimeout(function () { showPw('Kata sandi baru', r.user, r.password); }, 50); }); } }); },
-  changePw: function (el) { loadingBtn(el, true); api('ganti_password', { lama: $('gpO').value, baru: $('gpN').value }).then(function () { toast('ok', 'Kata sandi diganti.'); $('gpO').value = ''; $('gpN').value = ''; }).catch(function (e) { toast('bad', e.message); }).then(function () { loadingBtn(el, false); }); }
+  changePw: function (el) { loadingBtn(el, true); api('ganti_password', { lama: $('gpO').value, baru: $('gpN').value }).then(function (r) { if (r && r.token) { S.token = r.token; LS.set('sm_tok', r.token); } toast('ok', 'Kata sandi diganti. Sesi di perangkat lain otomatis keluar.'); $('gpO').value = ''; $('gpN').value = ''; }).catch(function (e) { toast('bad', e.message); }).then(function () { loadingBtn(el, false); }); }
 };
 function bindEvents() {
   document.addEventListener('click', function (e) {

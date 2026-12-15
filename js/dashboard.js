@@ -66,11 +66,17 @@ function approverInit(id) {
 function approverMsg() { return googleOnlyUI() ? 'Verifikasi dengan akun Google wajib dilakukan.' : 'Kata sandi wajib diisi.'; }
 function showApp() { $('authScreen').hidden = true; $('appShell').hidden = false; applyTheme(); }
 function forceLogout(msg) {
-  S.token = null; S.me = null; S.peta = null; S.dok = null; S._sig = null; LS.del('sm_tok'); LS.del('sm_snap'); LS.del('sm_peta'); LS.del('sm_form'); S.det = {}; S.dash = { periode: 'all', kawasan: '' }; S.params = {}; S.stack = []; S.view = '';
+  S.token = null; S.me = null; S.peta = null; S.dok = null; S._sig = null; resetDataPengguna(); LS.del('sm_tok'); LS.del('sm_snap'); LS.del('sm_peta'); LS.del('sm_form'); S.det = {}; S.dash = { periode: 'all', kawasan: '' }; S.params = {}; S.stack = []; S.view = '';
   showAuth(); if (msg) $('lgErr').textContent = msg;
   try { if (msg) location.hash = '#/masuk'; else { history.replaceState(null, '', location.pathname + location.search); magRoute(); } } catch (e) {}
 }
+/** Buang semua data milik pengguna sebelumnya dari memori (tab yang sama dipakai bergantian). */
+function resetDataPengguna() {
+  S.lap = null; S._lapFresh = false; S.lapEd = null; S.users = null; S.list = null; S.dokSel = null; S.det = {}; S.daftar = []; S.timeline = []; S.monev = []; S.notif = []; S.wiz = null;
+  try { if (typeof inflight === 'object') Object.keys(inflight).forEach(function (k) { delete inflight[k]; }); writeEpoch++; } catch (e) {}
+}
 function afterAuth(r) {
+  resetDataPengguna();
   S.token = r.token; LS.set('sm_tok', r.token); hydrate(r); persist(); showApp(); S.stack = []; S.view = '';
   try { history.replaceState(null, '', location.pathname + location.search); magClose(); magEl().classList.remove('gal'); } catch (e) {}
   navigateTo('dashboard', {}, { replace: true });

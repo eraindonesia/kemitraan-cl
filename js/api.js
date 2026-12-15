@@ -6,7 +6,7 @@
  * - Timeout, pesan galat ramah, logout otomatis saat sesi habis
  * ===================================================================== */
 'use strict';
-const READ_ACTIONS = /^(me|boot|daftar|detail|master|daftar_user|berkas_ambil|peta|dokumen_list|laporan_daftar|laporan_baca|laporan_foto|majalah_daftar|majalah_baca|majalah_foto)$/;
+const READ_ACTIONS = /^(me|boot|dashboard|daftar|detail|master|daftar_user|berkas_ambil|peta|dokumen_list|laporan_daftar|laporan_baca|laporan_foto|majalah_daftar|majalah_baca|majalah_foto)$/;
 const inflight = {};
 let writeEpoch = 0;
 
@@ -37,20 +37,50 @@ async function doPostOnce(action, data, reqId) {
   const b = { action: action, data: data || {}, token: S.token }; if (reqId) b.reqId = reqId; // idempoten untuk aksi tulis (Prinsip 6)
   return unwrap(await rawFetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }));
 }
+const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 async function runApi(action, data, retry) {
   const rid = READ_ACTIONS.test(action) ? null : newReqId();
-  try { return await doPostOnce(action, data, rid); }
-  catch (e) {
-    if (retry && !e.code) { await new Promise(function (r) { setTimeout(r, 800); }); try { return await doPostOnce(action, data, rid); } catch (e2) { throw netError(e2); } }
-    throw netError(e);
+  for (let coba = 0; ; coba++) {
+    try { return await doPostOnce(action, data, rid); }
+    catch (e) {
+      // SERVER_BUSY: server belum menulis apa pun → aman diulang, juga untuk aksi tulis (reqId sama = tetap idempoten)
+      if (e.code === 'SERVER_BUSY' && coba < 3) { await sleep(700 * (coba + 1)); continue; }
+      if (retry && !e.code && coba < 1) { await sleep(800); continue; }   // baca: ulang sekali bila jaringan putus
+      throw netError(e);
+    }
   }
 }
-/** POST ke GAS. Baca: dedupe + retry. Tulis: menaikkan epoch sehingga baca berikutnya tidak menumpang hasil lama. */
+/* ---- Penggabung baca (gas-scale-turbo2 §4.2): semua baca pada tik yang sama → 1 POST 'batch' (maks. 10) ---- */
+const BATCHABLE = /^(me|boot|dashboard|daftar|detail|master|daftar_user|peta|dokumen_list|laporan_daftar|laporan_baca|majalah_daftar|majalah_baca)$/;
+let bq = null, batchOff = false;
+function antreBaca(action, data) {
+  return new Promise(function (ok, no) {
+    if (!bq) { bq = []; setTimeout(kirimAntre, 0); }
+    bq.push({ action: action, data: data, ok: ok, no: no });
+  });
+}
+function kirimAntre() {
+  const q = bq || []; bq = null;
+  while (q.length) {
+    const p = q.splice(0, 10);
+    if (p.length === 1 || batchOff) { p.forEach(function (j) { runApi(j.action, j.data, true).then(j.ok, j.no); }); continue; }
+    runApi('batch', { calls: p.map(function (j) { return { action: j.action, data: j.data || {} }; }) }, true).then(function (hasil) {
+      p.forEach(function (j, i) {
+        const r = hasil && hasil[i];
+        try { j.ok(unwrap(r || { success: false, message: 'Respons batch tidak lengkap.' })); } catch (e) { j.no(e); }
+      });
+    }, function (e) {
+      if (e && e.code === 'NOT_FOUND') { batchOff = true; p.forEach(function (j) { runApi(j.action, j.data, true).then(j.ok, j.no); }); return; } // server lama tanpa 'batch'
+      p.forEach(function (j) { j.no(e); });
+    });
+  }
+}
+/** POST ke GAS. Baca: dedupe + gabung + retry. Tulis: menaikkan epoch sehingga baca berikutnya tidak menumpang hasil lama. */
 function api(action, data) {
   if (!READ_ACTIONS.test(action)) { writeEpoch++; return runApi(action, data, false); }
   const k = writeEpoch + '|' + action + '|' + JSON.stringify(data || {});
   if (inflight[k]) return inflight[k];
-  const p = runApi(action, data, true); inflight[k] = p;
+  const p = BATCHABLE.test(action) ? antreBaca(action, data) : runApi(action, data, true); inflight[k] = p;
   p.then(function () { delete inflight[k]; }, function () { delete inflight[k]; });
   return p;
 }
@@ -59,3 +89,11 @@ async function apiGet(action) {
   const u = apiUrl() + (apiUrl().indexOf('?') > -1 ? '&' : '?') + 'action=' + encodeURIComponent(action);
   try { return unwrap(await rawFetch(u, { method: 'GET' })); } catch (e) { throw netError(e); }
 }
+/** Bangunkan mesin GAS saat halaman dibuka (ping ringan no-cors, maks. 1x per 4 menit) agar klik pertama tidak menunggu cold start. */
+(function hangatkan() {
+  try {
+    const t = +sessionStorage.getItem('sm_warm') || 0; if (Date.now() - t < 240000) return;
+    sessionStorage.setItem('sm_warm', String(Date.now()));
+    fetch(apiUrl() + (apiUrl().indexOf('?') > -1 ? '&' : '?') + 'action=ping', { mode: 'no-cors' }).catch(function () {});
+  } catch (e) {}
+})();
