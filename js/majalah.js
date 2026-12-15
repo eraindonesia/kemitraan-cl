@@ -125,7 +125,7 @@ function magNavKey(e) {
   if (!MAG.data) return; if (e.key === 'Escape') { magAct('close'); } else if (e.key === 'ArrowRight') magShow(MAG.cur + 1, 1); else if (e.key === 'ArrowLeft') magShow(MAG.cur - 1, -1);
 }
 function magAct(a) {
-  if (a === 'close') { if (MAG.preview) magClose(); else if (MAG.fromApp) { MAG.fromApp = false; location.hash = ''; } else { if (location.hash.indexOf('#/majalah/') === 0) location.hash = S.token ? '#/majalah' : ''; else magClose(); } }
+  if (a === 'close') { if (MAG.preview) magClose(); else if (MAG.fromApp) { MAG.fromApp = false; location.hash = ''; } else { if (location.hash.indexOf('#/majalah/') === 0) location.hash = '#/berita/' + MAG.data.id; else magClose(); } }
   else if (a === 'prev') magShow(MAG.cur - 1, -1); else if (a === 'next') magShow(MAG.cur + 1, 1); else if (a === 'top') magShow(0, -1);
   else if (a === 'print') magPrint();
   else if (a === 'share') { const u = magLink(MAG.data.id); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('ok', 'Tautan majalah disalin.'); }).catch(function () { window.prompt('Salin tautan majalah:', u); }); }
@@ -141,38 +141,30 @@ function magCards(L, q) {
   const F = L.filter(function (r) { return !q || (r.judul + ' ' + r.lembaga + ' ' + r.kawasan + ' ' + r.periode + ' ' + (r.ringkas || '')).toLowerCase().indexOf(q) > -1; });
   return F.length ? F.map(magCard).join('') : '<div class="pub-empty">Tidak ada edisi yang cocok dengan pencarian.</div>';
 }
-function magRunAll(L) { const o = []; L.forEach(function (r) { (r.keg || []).forEach(function (k) { if (typeof k === 'string') k = { j: k, s: '' }; const t = k.s || k.j; if (t && o.length < 24) o.push({ t: t, by: (k.s && k.j ? k.j + ' · ' : '') + r.lembaga, href: '#/majalah/' + r.id }); }); }); return o; }
-function magGaleri() {
-  const root = magEl(); root.hidden = false; document.body.classList.add('mag-open'); root.classList.add('gal');
-  const L = (MAG.daftar || []).filter(function (r) { return r.jenis === 'program'; }), top = L[0];
-  const mit = {}, kaw = {}; L.forEach(function (r) { mit[r.lembaga] = 1; kaw[r.kawasan] = 1; });
-  const dalamApp = !!(S.token && S.me);
-  const btnMasuk = dalamApp ? '<button class="mg-btn" data-mg="app"><span class="mi">dashboard</span> Kembali ke aplikasi</button>' : '<button class="mg-btn ghost" data-mg="masuk"><span class="mi">how_to_reg</span> Daftar mitra</button><button class="mg-btn" data-mg="masuk"><span class="mi">login</span> Masuk</button>';
-  const hero = top
-    ? '<div class="lp-fx"><div class="lp-ghost g2"></div><div class="lp-ghost g1"></div><a class="mg-card mag-program lp-feat" href="#/majalah/' + esc(top.id) + '"><div class="cv">' + (top.sampul ? '<div class="img" data-foto="' + esc(top.sampul) + '"></div>' : magWaves()) + '<div class="mg-shade"></div><span class="ed">Edisi ' + esc(top.edisi ? String(top.edisi).padStart(2, '0') : '—') + ' · Terbaru</span><span class="jn">' + esc(MAG_JENIS.program.nama) + '</span><h3>' + esc(top.judul) + '</h3></div></a></div>'
-    : '<div class="lp-fx"><div class="lp-soon"><span class="mi">auto_stories</span><b>Edisi pertama segera hadir</b><small>Laporan dari para mitra akan terbit di sini.</small></div></div>';
-  const stats = '<div class="lp-stats"><div><b>' + L.length + '</b><small>Edisi terbit</small></div><div><b>' + Object.keys(mit).length + '</b><small>Mitra melapor</small></div><div><b>' + Object.keys(kaw).length + '</b><small>Kawasan konservasi</small></div></div>';
-  root.innerHTML = '<div class="mag-pub lp"><header class="pub-h"><div class="pub-brand"><span class="mg-logo">SI</span><div><b>SI-MITRA KONSERVASI</b><small>DKP Provinsi Sulawesi Tengah</small></div></div><nav class="pub-nav"><a data-mg-go="lpEdisi">Edisi</a><a data-mg-go="lpTentang">Tentang</a><a data-mg-go="lpMitra">Bermitra</a><a class="pn-g" data-mg-go="lpPanduan"><span class="mi">menu_book</span> Panduan</a></nav><span class="sp"></span><div class="pub-cta">' + btnMasuk + '</div></header>' +
-    '<section class="lp-hero"><div class="lp-hin"><div class="lp-txt"><span class="mg-eyebrow">Majalah Digital · Terbuka untuk Umum</span><h1>Kisah kemitraan konservasi <em>Sulawesi Tengah</em></h1><p>Cerita, foto, dan capaian nyata dari kelompok masyarakat, lembaga, dan pelaku usaha yang menjaga terumbu karang, pesisir, dan laut kita.</p><div class="lp-btns">' + (top ? '<a class="mg-btn lg" href="#/majalah/' + esc(top.id) + '"><span class="mi">menu_book</span> Baca edisi terbaru</a>' : '') + '<a class="mg-btn ghost lg" data-mg-go="lpEdisi"><span class="mi">grid_view</span> Jelajahi edisi</a></div>' + stats + '</div>' + hero + '</div>' + magWaves() + '</section>' +
-    '<main class="pub-m"><section id="lpEdisi" class="lp-sec"><div class="lp-h"><div><span class="mg-eyebrow dk">Perpustakaan</span><h2>Semua edisi</h2></div><label class="lp-q"><span class="mi">search</span><input type="search" id="lpQ" data-mg-q placeholder="Cari judul, mitra, kawasan…" aria-label="Cari edisi" value="' + esc(MAG.q || '') + '"></label></div>' +
-    (MAG.daftar === null ? '<div class="pub-empty">Memuat majalah…</div>' : L.length ? '<div class="mg-gridc" id="lpGrid">' + magCards(L, MAG.q) + '</div>' : '<div class="pub-empty">Belum ada majalah yang diterbitkan.</div>') + '</section>' +
-    '<section id="lpTentang" class="lp-sec"><div class="lp-h"><div><span class="mg-eyebrow dk">Mengapa membaca</span><h2>Laporan yang bercerita</h2></div></div><div class="lp-feat3"><div><span class="mi">photo_camera</span><b>Dari lapangan</b><p>Foto dan kisah langsung dari lokasi kegiatan para mitra.</p></div><div><span class="mi">insights</span><b>Capaian terukur</b><p>Dampak, kendala, dan rencana tindak lanjut disajikan apa adanya.</p></div><div><span class="mi">public</span><b>Terbuka untuk siapa saja</b><p>Tanpa login. Bagikan tautan edisi ke rekan, media, atau masyarakat.</p></div></div></section>' +
-    '<section id="lpPanduan" class="lp-sec"><div class="lp-h"><div><span class="mg-eyebrow dk">Bantuan</span><h2>Panduan SI-MITRA</h2></div><a class="mg-btn ghost dk" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1RPFA7NbBrI9v-8x5bXYOP5xZYC62_4kB/view"><span class="mi">open_in_new</span> Buka di tab baru</a></div><div class="lp-pdf"><iframe src="https://drive.google.com/file/d/1RPFA7NbBrI9v-8x5bXYOP5xZYC62_4kB/preview" title="Panduan SI-MITRA" loading="lazy" allow="autoplay"></iframe></div><p class="lp-pdfn">Jika panduan tidak tampil, gunakan tombol &laquo;Buka di tab baru&raquo;.</p></section>' +
-    '<section id="lpMitra" class="lp-band"><div class="lp-bin"><div><span class="mg-eyebrow">Ingin kegiatan Anda terbit di sini?</span><h2>Bermitra dengan DKP Sulawesi Tengah</h2><p>Ajukan kemitraan, laksanakan program, lalu laporkan hasilnya. Laporan yang disetujui terbit sebagai edisi majalah.</p></div><ol class="lp-steps"><li><b>1</b>Ajukan kemitraan</li><li><b>2</b>Telaah &amp; kesepakatan</li><li><b>3</b>Laksanakan program</li><li><b>4</b>Laporan terbit</li></ol><div class="lp-btns">' + (dalamApp ? '<button class="mg-btn lg" data-mg="app">Kembali ke aplikasi</button>' : '<button class="mg-btn lg" data-mg="masuk"><span class="mi">login</span> Masuk / Daftar mitra</button>') + '</div></div></section></main>' +
-    '<footer class="pub-f">© Dinas Kelautan dan Perikanan Provinsi Sulawesi Tengah · SI-MITRA KONSERVASI</footer>' + magRun(magRunAll(L), 'lpr', 'Kegiatan terbaru') + '</div>';
-  magLoadPhotos(root, false);
-}
 function magRoute() {
-  const h = location.hash; const m = h.match(/^#\/majalah\/([\w-]+)/); const root = magEl();
+  const h = location.hash; const m = h.match(/^#\/majalah\/([\w-]+)/); const mb = h.match(/^#\/berita\/([\w-]+)(?:\/(\d+))?/); const root = magEl();
   const home = !S.token && (h === '' || h === '#' || h === '#/');
-  if (h === '#/masuk' || (!m && h.indexOf('#/majalah') !== 0 && !home)) { if (!MAG.preview && !root.hidden) magClose(); root.classList.remove('gal'); if (h === '#/masuk' && S.token) history.replaceState(null, '', location.pathname + location.search); return; }
-  if (m) {
+  const portal = home || h.indexOf('#/majalah') === 0 || h.indexOf('#/berita') === 0;
+  if (typeof brLbClose === 'function') brLbClose();
+  if (h === '#/masuk' || !portal) { if (!MAG.preview && !root.hidden) magClose(); root.classList.remove('gal'); if (h === '#/masuk' && S.token) history.replaceState(null, '', location.pathname + location.search); return; }
+  if (MAG.daftar === null) { const c = LS.get('sm_feed'); if (c && c.length !== undefined) MAG.daftar = c; }
+  if (m) { // versi majalah (tautan lama tetap berlaku)
     root.classList.remove('gal'); root.hidden = false; document.body.classList.add('mag-open'); root.innerHTML = '<div class="pub-load">Membuka majalah…</div>';
-    api('majalah_baca', { id: m[1] }).then(function (d) { if (location.hash.indexOf(m[1]) > -1) magOpenReader(d, {}); }).catch(function (e) { root.innerHTML = '<div class="pub-load">' + esc(e.message) + '<br><button class="mg-btn" data-mg="galeri">Lihat semua majalah</button></div>'; });
+    api('majalah_baca', { id: m[1] }).then(function (d) { if (location.hash.indexOf(m[1]) > -1) magOpenReader(d, {}); }).catch(function (e) { root.innerHTML = '<div class="pub-load">' + esc(e.message) + '<br><button class="mg-btn" data-mg="galeri">Lihat semua berita</button></div>'; });
     return;
   }
-  MAG.data = null; magGaleri();
-  api('majalah_daftar').then(function (L) { MAG.daftar = L; if (root.classList.contains('gal') && !MAG.data) { const y = root.scrollTop; magGaleri(); root.scrollTop = y; } }).catch(function (e) { MAG.daftar = []; if (root.classList.contains('gal')) magGaleri(); toast('bad', e.message); });
+  if (mb) { MAG.data = null; beritaArtikel(mb[1], mb[2]); magDaftar(false); return; }
+  MAG.data = null; const keep = root.classList.contains('gal') && !root.hidden ? root.scrollTop : 0; beritaPortal(); root.scrollTop = keep;
+  if (BR.goto) { const g = BR.goto; BR.goto = null; setTimeout(function () { brScrollTo(g); }, 40); }
+  magDaftar(true);
+}
+/** Muat daftar laporan terbit (cache lokal agar portal tampil instan pada kunjungan berikutnya). */
+function magDaftar(redraw) {
+  const root = magEl();
+  return api('majalah_daftar').then(function (L) {
+    const sama = JSON.stringify(L) === JSON.stringify(MAG.daftar); MAG.daftar = L; try { LS.set('sm_feed', L); } catch (e) {}
+    if (redraw && !sama && root.classList.contains('gal') && !MAG.data && !BR.art) { const y = root.scrollTop; beritaPortal(); root.scrollTop = y; }
+  }).catch(function (e) { if (MAG.daftar === null) { MAG.daftar = []; if (redraw && root.classList.contains('gal')) beritaPortal(); } if (redraw) toast('bad', e.message); });
 }
 function magInit() {
   const root = magEl();
@@ -182,13 +174,13 @@ function magInit() {
     const b = e.target.closest('[data-mg]'); if (!b) return; const a = b.dataset.mg;
     if (a === 'masuk') { location.hash = '#/masuk'; }
     else if (a === 'app') { MAG.fromApp = false; history.replaceState(null, '', location.pathname + location.search); magClose(); root.classList.remove('gal'); }
-    else if (a === 'galeri') location.hash = S.token ? '#/majalah' : '';
+    else if (a === 'galeri') location.hash = '#/berita';
     else magAct(a);
   });
-  root.addEventListener('input', function (e) { if (!e.target.matches('[data-mg-q]')) return; MAG.q = e.target.value; const g = document.getElementById('lpGrid'); if (g) { g.innerHTML = magCards((MAG.daftar || []).filter(function (r) { return r.jenis === 'program'; }), MAG.q); magLoadPhotos(g, false); } });
   let x0 = null; root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   root.addEventListener('touchend', function (e) { if (x0 === null || !MAG.data) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) magShow(MAG.cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }, { passive: true });
   document.addEventListener('keydown', magNavKey);
+  beritaInit();
   window.addEventListener('hashchange', magRoute);
   let wasWide = window.innerWidth >= 1000; window.addEventListener('resize', debounce(function () { const w = window.innerWidth >= 1000; if (MAG.data && w !== wasWide) { const pi = MAG.spreads[MAG.cur][0]; MAG.spreads = magSpreads(); magShow(magSpreadOf(pi), 0); } wasWide = w; }, 200));
   magRoute();
