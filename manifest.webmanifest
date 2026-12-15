@@ -1,0 +1,25 @@
+{
+  "name": "SI-MITRA KONSERVASI SULTENG",
+  "short_name": "SI-MITRA",
+  "description": "Kemitraan pengelolaan kawasan konservasi perairan, Dinas Kelautan dan Perikanan Provinsi Sulawesi Tengah.",
+  "lang": "id",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071a30",
+  "theme_color": "#0B2A4A",
+  "categories": ["government", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Panduan Mitra", "short_name": "Panduan", "url": "./#/panduan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Berita Kegiatan", "short_name": "Berita", "url": "./#/berita", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

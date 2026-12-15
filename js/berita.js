@@ -1,5 +1,5 @@
 /* =====================================================================
- * Berita Kegiatan (v3.13) — portal publik + feed kegiatan mitra.
+ * Berita Kegiatan (v3.13, panduan & bilah bawah v3.14) — portal publik + feed kegiatan mitra.
  *  - Portal / feed : ''  (belum login) · #/berita · #/majalah
  *  - Artikel berita: #/berita/<idLaporan>[/<noKegiatan>]
  *  - Versi majalah lama tetap ada: #/majalah/<id>
@@ -42,14 +42,26 @@ function brHeader(mode) {
     : '<button class="bp-btn line hide-sm" data-mg="masuk"><span class="mi">how_to_reg</span><span>Daftar mitra</span></button><button class="bp-btn gold" data-mg="masuk"><span class="mi">login</span><span>Masuk</span></button>';
   return '<header class="bp-h' + (mode === 'art' ? ' solid' : '') + '"><div class="bp-hin">' +
     '<a class="bp-brand" href="#/berita" aria-label="Beranda SI-MITRA KONSERVASI"><img class="logo-img" src="' + LOGO_PROV + '" alt="Lambang Provinsi Sulawesi Tengah" width="46" height="46" decoding="async"><span><b>SI-MITRA KONSERVASI</b><small>Dinas Kelautan dan Perikanan · Provinsi Sulawesi Tengah</small></span></a>' +
-    '<nav class="bp-nav" aria-label="Navigasi portal"><a data-bp-go="bpTop">Beranda</a><a data-bp-go="bpFeed">Berita Kegiatan</a><a data-bp-go="bpTentang">Tentang</a><a data-bp-go="bpMitra">Bermitra</a><a data-bp-go="bpPanduan">Panduan</a></nav>' +
-    '<div class="bp-cta">' + cta + '</div></div></header>';
+    '<nav class="bp-nav" aria-label="Navigasi portal"><a data-bp-go="bpTop">Beranda</a><a data-bp-go="bpFeed">Berita Kegiatan</a><a data-bp-go="bpTentang">Tentang</a><a data-bp-go="bpMitra">Bermitra</a><a href="#/panduan">Panduan</a></nav>' +
+    '<div class="bp-cta"><a class="bp-ic bp-hpd" href="#/panduan" aria-label="Panduan mitra" title="Panduan mitra"><span class="mi">menu_book</span></a>' + cta + '</div></div></header>';
 }
 function brFooter() {
   return '<footer class="bp-f"><div class="bp-fin"><div class="bp-fb"><img class="logo-img" src="' + LOGO_PROV + '" alt="" width="52" height="52" decoding="async"><div><b>SI-MITRA KONSERVASI</b><span>Sistem Informasi Kemitraan Kawasan Konservasi</span><span>Dinas Kelautan dan Perikanan Provinsi Sulawesi Tengah</span></div></div>' +
-    '<div class="bp-fl"><b>Jelajahi</b><a data-bp-go="bpFeed">Berita kegiatan</a><a data-bp-go="bpMitra">Cara bermitra</a><a data-bp-go="bpPanduan">Panduan aplikasi</a></div>' +
+    '<div class="bp-fl"><b>Jelajahi</b><a data-bp-go="bpFeed">Berita kegiatan</a><a data-bp-go="bpMitra">Cara bermitra</a><a href="#/panduan">Panduan mitra</a><a data-pwa="install" class="pwa-only">Pasang aplikasi di HP</a></div>' +
     '<div class="bp-fl"><b>Layanan</b><a data-mg="masuk">Masuk / daftar mitra</a><a data-bp="verif">Verifikasi dokumen</a></div></div>' +
-    '<div class="bp-fc">© ' + new Date().getFullYear() + ' Dinas Kelautan dan Perikanan Provinsi Sulawesi Tengah</div></footer>';
+    '<div class="bp-fc">© ' + new Date().getFullYear() + ' Dinas Kelautan dan Perikanan Provinsi Sulawesi Tengah</div></footer>' + brTabbar();
+}
+/** Bilah navigasi bawah ala aplikasi (hanya tampil di HP, lihat berita.css). */
+function brTabbar() {
+  const h = location.hash, dalamApp = !!(S.token && S.me);
+  const on = function (x) { return x ? ' class="on" aria-current="page"' : ''; };
+  const pd = h.indexOf('#/panduan') === 0, art = /^#\/(berita|majalah)\/./.test(h);
+  return '<nav class="bp-tab" aria-label="Navigasi bawah">' +
+    '<a data-bp-go="bpTop"' + on(!pd && !art) + '><span class="mi">home</span><span>Beranda</span></a>' +
+    '<a data-bp-go="bpFeed"' + on(art) + '><span class="mi">newspaper</span><span>Berita</span></a>' +
+    '<a href="#/panduan"' + on(pd) + '><span class="mi">menu_book</span><span>Panduan</span></a>' +
+    '<a data-pwa="install" class="pwa-only"><span class="mi">install_mobile</span><span>Pasang</span></a>' +
+    (dalamApp ? '<a data-mg="app"><span class="mi">dashboard</span><span>Aplikasi</span></a>' : '<a data-mg="masuk"><span class="mi">login</span><span>Masuk</span></a>') + '</nav>';
 }
 
 /* ----------------------------- feed ----------------------------- */
@@ -117,7 +129,7 @@ function beritaPortal() {
     '<section id="bpMitra" class="bp-band"><div class="bp-bin"><div><span class="bp-k gold">Bermitra</span><h2>Ingin kegiatan Anda tampil di sini?</h2><p>Ajukan kemitraan, laksanakan program bersama DKP Sulawesi Tengah, lalu laporkan hasilnya. Laporan yang disetujui terbit sebagai berita kegiatan.</p></div>' +
     '<ol class="bp-steps"><li><b>1</b><span>Ajukan kemitraan</span></li><li><b>2</b><span>Telaah &amp; kesepakatan</span></li><li><b>3</b><span>Laksanakan program</span></li><li><b>4</b><span>Laporan terbit</span></li></ol>' +
     '<div>' + (dalamApp ? '<button class="bp-btn gold lg" data-mg="app">Kembali ke aplikasi</button>' : '<button class="bp-btn gold lg" data-mg="masuk"><span class="mi">login</span> Masuk / Daftar mitra</button>') + '</div></div></section>' +
-    '<section id="bpPanduan" class="bp-sec"><div class="bp-sh"><div><span class="bp-k">Bantuan</span><h2>Panduan SI-MITRA</h2></div><a class="bp-btn soft" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1RPFA7NbBrI9v-8x5bXYOP5xZYC62_4kB/view"><span class="mi">open_in_new</span> Buka di tab baru</a></div><div class="lp-pdf"><iframe src="https://drive.google.com/file/d/1RPFA7NbBrI9v-8x5bXYOP5xZYC62_4kB/preview" title="Panduan SI-MITRA" loading="lazy" allow="autoplay"></iframe></div><p class="lp-pdfn">Jika panduan tidak tampil, gunakan tombol &laquo;Buka di tab baru&raquo;.</p></section>' +
+    (typeof pdPortalSection === 'function' ? pdPortalSection() : '') +
     '</main>' + brFooter() + '</div>';
   brPhotos(root, false); brHeadScroll(root);
 }

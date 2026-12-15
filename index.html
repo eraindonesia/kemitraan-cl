@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SI-MITRA KONSERVASI SULTENG</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://tile.openstreetmap.org https://*.arcgisonline.com https://*.arcgis.com; frame-src blob: https://accounts.google.com/gsi/ https://drive.google.com/; connect-src https://*.arcgis.com https://*.arcgisonline.com https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://tile.openstreetmap.org https://*.arcgisonline.com https://*.arcgis.com; frame-src blob: https://accounts.google.com/gsi/ https://drive.google.com/; connect-src 'self' https://*.arcgis.com https://*.arcgisonline.com https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0B2A4A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e8f94'/%3E%3Cpath d='M8 21h16l-3 4H11zM16 6v13M16 8l7 10h-7z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SI-MITRA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="SI-MITRA">
+<meta name="description" content="SI-MITRA KONSERVASI: kemitraan pengelolaan kawasan konservasi perairan, DKP Provinsi Sulawesi Tengah. Berita kegiatan mitra dan panduan pengguna.">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,9 +24,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=3.13">
-<link rel="stylesheet" href="css/majalah.css?v=3.13">
-<link rel="stylesheet" href="css/berita.css?v=3.13">
+<link rel="stylesheet" href="css/style.css?v=3.14">
+<link rel="stylesheet" href="css/majalah.css?v=3.14">
+<link rel="stylesheet" href="css/berita.css?v=3.14">
+<link rel="stylesheet" href="css/panduan.css?v=3.14">
 </head>
 <body>
 <div id="sync" class="sync" hidden></div>
@@ -102,7 +111,7 @@
         <div id="rgErr" class="errtxt" role="alert" style="margin-bottom:10px"></div>
         <button class="btn btn-p btn-block" id="btnReg" type="submit">Buat akun</button>
       </form>
-      <div class="verif-box"><button class="btn btn-o btn-s" data-act="openVerif"><span class="mi">qr_code_scanner</span> Verifikasi dokumen resmi</button> <button class="btn btn-o btn-s" data-act="bukaMajalah"><span class="mi">auto_stories</span> Kembali ke beranda</button>
+      <div class="verif-box"><button class="btn btn-o btn-s" data-act="openVerif"><span class="mi">qr_code_scanner</span> Verifikasi dokumen resmi</button> <button class="btn btn-o btn-s" data-act="bukaMajalah"><span class="mi">auto_stories</span> Kembali ke beranda</button> <button class="btn btn-o btn-s" data-act="bukaPanduan"><span class="mi">menu_book</span> Panduan mitra</button> <button class="btn btn-o btn-s pwa-only" data-pwa="install"><span class="mi">install_mobile</span> Pasang di HP</button>
         <div id="helpdesk" style="margin-top:10px"></div></div>
     </div>
   </section>
@@ -116,7 +125,7 @@
       <div><b>SI-MITRA</b><small>DKP SULTENG</small></div></div>
     <button class="side-cta" data-act="newForm" id="qaNew"><span class="mi">add_circle</span><span>Ajukan Usulan Baru</span></button>
     <nav id="nav" class="nav" aria-label="Menu"></nav>
-    <div class="side-ver"><button data-act="bantuan"><span class="mi">help</span>Bantuan &amp; panduan</button><span class="ver">v3.13 · <i id="sbOnline">●</i></span></div>
+    <div class="side-ver"><button data-act="bukaPanduan"><span class="mi">menu_book</span>Panduan mitra</button><button class="pwa-only" data-pwa="install"><span class="mi">install_mobile</span>Pasang aplikasi di HP</button><button data-act="bantuan"><span class="mi">help</span>Bantuan &amp; panduan</button><span class="ver">v3.14 · <i id="sbOnline">●</i></span></div>
   </aside>
   <div class="main">
     <header class="topbar">
@@ -136,6 +145,8 @@
           <button data-act="profGo" data-v="akun"><span class="mi">manage_accounts</span>Pengaturan akun</button>
           <button data-act="cekLokasi"><span class="mi">travel_explore</span>Cek lokasi kawasan</button>
           <button data-act="bantuan"><span class="mi">help</span>Bantuan &amp; panduan</button>
+          <button data-act="bukaPanduan"><span class="mi">menu_book</span>Panduan mitra</button>
+          <button class="pwa-only" data-pwa="install"><span class="mi">install_mobile</span>Pasang aplikasi di HP</button>
           <button data-act="toggleTheme"><span class="mi">contrast</span>Ganti tema</button>
           <button class="out" data-act="logout"><span class="mi">logout</span>Keluar</button>
         </div>
@@ -148,17 +159,20 @@
 <div id="modalRoot"></div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
-<script src="js/config.js?v=3.13"></script>
-<script src="js/core.js?v=3.13"></script>
-<script src="js/api.js?v=3.13"></script>
-<script src="js/dashboard.js?v=3.13"></script>
+<script src="js/config.js?v=3.14"></script>
+<script src="js/core.js?v=3.14"></script>
+<script src="js/api.js?v=3.14"></script>
+<script src="js/dashboard.js?v=3.14"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/peta.js?v=3.13"></script>
-<script src="js/detail.js?v=3.13"></script>
-<script src="js/actions.js?v=3.13"></script>
-<script src="js/halaman.js?v=3.13"></script>
-<script src="js/majalah.js?v=3.13"></script>
-<script src="js/berita.js?v=3.13"></script>
-<script src="js/pelaporan.js?v=3.13"></script>
+<script src="js/peta.js?v=3.14"></script>
+<script src="js/detail.js?v=3.14"></script>
+<script src="js/actions.js?v=3.14"></script>
+<script src="js/halaman.js?v=3.14"></script>
+<script src="js/majalah.js?v=3.14"></script>
+<script src="js/berita.js?v=3.14"></script>
+<script src="js/pelaporan.js?v=3.14"></script>
+<script src="js/panduan-data.js?v=3.14"></script>
+<script src="js/panduan.js?v=3.14"></script>
+<script src="js/pwa.js?v=3.14"></script>
 </body>
 </html>

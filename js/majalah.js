@@ -144,7 +144,8 @@ function magCards(L, q) {
 function magRoute() {
   const h = location.hash; const m = h.match(/^#\/majalah\/([\w-]+)/); const mb = h.match(/^#\/berita\/([\w-]+)(?:\/(\d+))?/); const root = magEl();
   const home = !S.token && (h === '' || h === '#' || h === '#/');
-  const portal = home || h.indexOf('#/majalah') === 0 || h.indexOf('#/berita') === 0;
+  const mp = h.match(/^#\/panduan(?:\/(\d+))?\/?$/);
+  const portal = home || !!mp || h.indexOf('#/majalah') === 0 || h.indexOf('#/berita') === 0;
   if (typeof brLbClose === 'function') brLbClose();
   if (h === '#/masuk' || !portal) { if (!MAG.preview && !root.hidden) magClose(); root.classList.remove('gal'); if (h === '#/masuk' && S.token) history.replaceState(null, '', location.pathname + location.search); return; }
   if (MAG.daftar === null) { const c = LS.get('sm_feed'); if (c && c.length !== undefined) MAG.daftar = c; }
@@ -153,6 +154,7 @@ function magRoute() {
     api('majalah_baca', { id: m[1] }).then(function (d) { if (location.hash.indexOf(m[1]) > -1) magOpenReader(d, {}); }).catch(function (e) { root.innerHTML = '<div class="pub-load">' + esc(e.message) + '<br><button class="mg-btn" data-mg="galeri">Lihat semua berita</button></div>'; });
     return;
   }
+  if (mp && typeof panduanBuka === 'function') { panduanBuka(mp[1]); return; }
   if (mb) { MAG.data = null; beritaArtikel(mb[1], mb[2]); magDaftar(false); return; }
   MAG.data = null; const keep = root.classList.contains('gal') && !root.hidden ? root.scrollTop : 0; beritaPortal(); root.scrollTop = keep;
   if (BR.goto) { const g = BR.goto; BR.goto = null; setTimeout(function () { brScrollTo(g); }, 40); }
